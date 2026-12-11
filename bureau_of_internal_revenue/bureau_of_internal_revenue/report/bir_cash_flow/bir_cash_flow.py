@@ -220,7 +220,12 @@ def get_account_type_based_gl_data(company, filters=None):
 		filters.cost_center = get_cost_centers_with_children(filters.cost_center)
 		cond += " and cost_center in %(cost_center)s"
 
-	filters.account_type = tuple(filters.account_type)
+	# account_type may be a single string (e.g. "Receivable") or a list; tuple() on a
+	# string would split it into characters, so wrap strings in a list first.
+	account_type = filters.account_type
+	if isinstance(account_type, str):
+		account_type = [account_type]
+	filters.account_type = tuple(account_type)
 
 	gl_sum = frappe.db.sql_list(
 		f"""
